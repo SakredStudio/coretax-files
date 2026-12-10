@@ -26,6 +26,7 @@ export async function build(outDir = join(root, 'dist'), id = buildId()) {
 
   await cp(join(root, 'src'), join(base, 'src'), { recursive: true });
   await cp(join(root, 'web', 'app.js'), join(base, 'web', 'app.js'));
+  await cp(join(root, 'web', 'ios-hint.js'), join(base, 'web', 'ios-hint.js'));
   // Made-up sample files for the "try with sample data" button.
   await cp(join(root, 'samples'), join(out, 'samples'), { recursive: true });
 
@@ -36,6 +37,7 @@ export async function build(outDir = join(root, 'dist'), id = buildId()) {
   const before = html;
   html = html
     .replace('src="./app.js"', `src="./b/${id}/web/app.js"`)
+    .replace('src="./ios-hint.js"', `src="./b/${id}/web/ios-hint.js"`)
     .replace('<html lang="id">', '<html lang="id" data-samples="./samples/">');
   if (html === before || !html.includes(`./b/${id}/web/app.js`) || !html.includes('data-samples=')) {
     throw new Error('build: web/index.html no longer has the markers the build rewrites');
