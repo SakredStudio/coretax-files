@@ -29,6 +29,7 @@ export function cellReader(c, at, add, decimalComma) {
     if (raw === '') return null;
     const parsed = parseAmount(raw, decimalComma);
     if (!parsed) { add('error', 'NUMBER', { ...at, field }, { field }); return NaN; }
+    if (parsed.ambiguous) { add('error', 'AMBIGUOUS_NUMBER', { ...at, field }, { field, value: String(raw).trim(), small: parsed.small, big: parsed.big }); return NaN; }
     if (parsed.decimals > 2) { add('error', 'DECIMALS', { ...at, field }, { field }); return NaN; }
     if (parsed.cents < 0) { add('error', 'NEGATIVE', { ...at, field }, { field }); return NaN; }
     if (positive && parsed.cents === 0) { add('error', 'ZERO', { ...at, field }, { field }); return NaN; }
