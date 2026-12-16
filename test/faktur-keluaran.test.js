@@ -22,7 +22,7 @@ test('amounts: Indonesian and English number styles', () => {
   assert.equal(parseAmount('1.200.000,50', true).cents, 120000050);
   assert.equal(parseAmount('1,200,000.50', false).cents, 120000050);
   assert.equal(parseAmount('150.000', true).cents, 15000000);
-  assert.equal(parseAmount('150.000', false).cents, 15000);
+  assert.equal(parseAmount('150.000', false).ambiguous, true); // never guessed, see ambiguous-number.test.js
   assert.equal(parseAmount('2,5', true).cents, 250);
   assert.equal(parseAmount('Rp 10.000', true).cents, 1000000);
   assert.equal(parseAmount('1.234,567', true).decimals, 3);
@@ -131,7 +131,7 @@ test('line rules', () => {
   assert.deepEqual(codes(run(row({ Price: 'seribu' })), 'error'), ['NUMBER']);
   assert.deepEqual(codes(run(row({ Price: '' })), 'error'), ['NUMBER']);
   assert.deepEqual(codes(run(row({ Qty: '0' })), 'error'), ['ZERO']);
-  assert.deepEqual(codes(run(row({ Price: '10.123' })), 'error'), ['DECIMALS']);
+  assert.deepEqual(codes(run(row({ Price: '1000.123' })), 'error'), ['DECIMALS']);
   assert.deepEqual(codes(run(row({ TotalDiscount: '5000' })), 'error'), ['NEGATIVE']);
 });
 

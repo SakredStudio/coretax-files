@@ -37,6 +37,7 @@ export const MESSAGES = {
   UNIT: { id: 'Satuan harus berupa kode seperti UM.0018.', en: 'The unit must be a code such as UM.0018.' },
   UNIT_RANGE: { id: 'Kode satuan {unit} di luar daftar yang kami ketahui (UM.0001 sampai UM.0039). Periksa di sheet referensi DJP.', en: 'Unit code {unit} is outside the list we know (UM.0001 to UM.0039). Check the tax office reference sheet.' },
   NUMBER: { id: '"{field}" bukan angka yang valid.', en: '"{field}" is not a valid number.' },
+  AMBIGUOUS_NUMBER: { id: '"{field}" berisi "{value}", yang bisa berarti {big} atau {small}. Kami tidak menebak. Tulis tanpa pemisah ribuan, misalnya {big}.', en: '"{field}" holds "{value}", which can mean {big} or {small}. We do not guess. Write it without a thousands separator, for example {big}.' },
   DECIMALS: { id: '"{field}" paling banyak 2 angka di belakang koma.', en: '"{field}" may have at most 2 decimal places.' },
   NEGATIVE: { id: '"{field}" tidak boleh negatif.', en: '"{field}" must not be negative.' },
   ZERO: { id: '"{field}" harus lebih dari nol.', en: '"{field}" must be more than zero.' },
