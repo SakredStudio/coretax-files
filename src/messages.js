@@ -3,6 +3,8 @@
 
 export const MESSAGES = {
   NO_ROWS: { id: 'File tidak berisi baris data.', en: 'The file has no data rows.' },
+  CSV_QUOTE: { id: 'Tanda kutip (") di baris ini tidak berpasangan, sehingga baris ini dan baris-baris sesudahnya tidak bisa dibaca dengan aman. File XML tidak dibuat. Hapus tanda kutip itu, atau apit seluruh isi sel dengan tanda kutip dan tulis tanda kutip di dalamnya dua kali ("").', en: 'A quote mark (") in this row has no partner, so this row and the rows after it cannot be read safely. No XML file is built. Remove the quote mark, or put the whole cell in quote marks and write the quote mark inside it twice ("").' },
+  CSV_CELLS: { id: 'Baris ini berisi {got} sel, padahal baris judul hanya punya {expected} kolom, sehingga isinya bisa masuk ke kolom yang salah. Jika ada sel yang memuat tanda pemisah "{delimiter}", apit sel itu dengan tanda kutip; jika ada isi atau tanda pemisah setelah kolom terakhir, hapus.', en: 'This row has {got} cells, but the heading row has only {expected} columns, so its cells may sit in the wrong columns. If a cell contains the separator "{delimiter}", put that cell in quote marks; if there is text or an extra separator after the last column, remove it.' },
   MISSING_COLUMN: { id: 'Kolom "{column}" tidak ada di file.', en: 'Column "{column}" is missing from the file.' },
   TOO_MANY: { id: 'File berisi {count} faktur. Coretax menerima paling banyak {max} faktur per file XML; bagi menjadi beberapa file.', en: 'The file holds {count} invoices. Coretax accepts at most {max} invoices per XML file; split it.' },
   SELLER_TIN: { id: 'NPWP penjual harus 16 digit angka.', en: 'The seller TIN (NPWP) must be 16 digits.' },

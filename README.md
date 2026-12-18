@@ -38,6 +38,7 @@ Checks a spreadsheet of Indonesian tax invoices, returns or withholding slips an
 - A return cannot exceed the invoice quantity; its tax base must equal price x returned quantity - discount.
 - Allowance status looks like `TK/0`; tax object code looks like `24-104-05`; rates are 0 to 100.
 - At most 1,000 invoices or returns per file.
+- A quote mark without a partner, or a row with more cells than the heading row, stops the file and names the row. A quote mark in the middle of a cell (`Pipa 2" galvanis`) is read as text. Rows are never merged or cut without a message.
 
 ## Known limits
 

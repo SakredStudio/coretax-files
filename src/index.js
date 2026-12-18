@@ -15,7 +15,9 @@ export const fileTypes = [fakturKeluaran, returMasukan, bppu, bp21, bpmp];
 // CSV text in, findings and (when nothing blocks) XML out.
 // Cells with "," as the decimal mark are assumed when the file uses ";" between cells.
 export function buildFromCsv(csvText, options = {}, type = fakturKeluaran) {
-  const { rows, delimiter } = parseCsv(csvText);
+  const { rows, delimiter, findings } = parseCsv(csvText);
+  // A file that cannot be read row for row (see csv.js) is refused, never built from what is left.
+  if (findings.length) return { doc: null, xml: null, findings, delimiter, type: type.id };
   const result = type.build(rows, { decimalComma: delimiter === ';', ...options });
   return { ...result, delimiter, type: type.id };
 }
