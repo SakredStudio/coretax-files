@@ -72,12 +72,18 @@ export function parseCsv(input) {
   const headers = records[0].map((h) => h.trim());
   const width = headers.length;
   const findings = [];
+  // Some exporters end EVERY data row with one extra separator (`1;2;3;` under `a;b;c`). That is read as a file
+  // whose rows all carry the same empty extra cells; a separator inside a cell is not that, because it hits only
+  // the rows that hold one. With one data row the two cannot be told apart, so it stays refused.
+  const data = records.slice(1).filter((r) => r.some((c) => c.trim() !== ''));
+  const extra = data.length > 1 ? data[0].length - width : 0;
+  const trailing = extra > 0 && data.every((r) => r.length === width + extra && r.slice(width).every((c) => c.trim() === ''));
   records.forEach((record, i) => {
     // A line break inside quotes is fine (Alt+Enter in Excel) unless the row then has the wrong
     // number of cells or the cell holds a whole row's worth of separators: then it swallowed rows.
     const swallowed = spill[i] !== undefined && (record.length !== width || spill[i] >= Math.max(width - 1, 1));
     if (bad.has(i + 1) || swallowed) findings.push({ level: 'error', code: 'CSV_QUOTE', line: i + 1 });
-    else if (record.length > width && record.some((c) => c.trim() !== '')) {
+    else if (record.length > width && !trailing && record.some((c) => c.trim() !== '')) {
       findings.push({ level: 'error', code: 'CSV_CELLS', line: i + 1, params: { got: record.length, expected: width, delimiter: delimiter === '\t' ? 'Tab' : delimiter } });
     }
   });
