@@ -1,4 +1,4 @@
-import { buildFromCsv, fileTypes, text, fixed2 } from '../src/index.js';
+import { buildFromCsv, fileTypes, text, fixed2, tooBig } from '../src/index.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -105,7 +105,7 @@ function render() {
   if (!last) { $('result').hidden = true; return; }
   let result;
   try {
-    result = buildFromCsv(last.csv, { sellerTin: $('sellerTin').value, sellerIdtku: $('sellerIdtku').value }, type);
+    result = last.big || buildFromCsv(last.csv, { sellerTin: $('sellerTin').value, sellerIdtku: $('sellerIdtku').value }, type);
   } catch (err) {
     console.error(err);
     result = { doc: null, xml: null, findings: [{ level: 'error', code: '__NOT_CSV' }] };
@@ -159,7 +159,9 @@ function save(name, content, type) {
 
 async function take(file) {
   if (!file) return;
-  last = { csv: await file.text(), name: file.name };
+  // A file over the size limit is never read into memory; the page shows the engine's message.
+  const big = tooBig(file.size);
+  last = { big, csv: big ? '' : await file.text(), name: file.name };
   render();
 }
 

@@ -38,10 +38,12 @@ Checks a spreadsheet of Indonesian tax invoices, returns or withholding slips an
 - A return cannot exceed the invoice quantity; its tax base must equal price x returned quantity - discount.
 - Allowance status looks like `TK/0`; tax object code looks like `24-104-05`; rates are 0 to 100.
 - At most 1,000 invoices or returns per file.
+- A quote mark without a partner, or a row with more cells than the heading row, stops the file and names the row. A quote mark in the middle of a cell (`Pipa 2" galvanis`) is read as text. Rows are never merged or cut without a message.
 
 ## Known limits
 
 - CSV only. Excel files must be saved as CSV first.
+- Files over 20 MB are refused with a message instead of freezing the browser tab. A file of 1,000 invoices (the most Coretax takes) at ten lines each is about 2 MB.
 - `ReturnOtherTaxBaseCheck` is written `true` when the other tax base differs from the tax base. The sample only shows `false`, so this is an assumption.
 - Replacement invoices, down payments, annual slips (BPA1, BPA2) and non-resident slips (BPNR, BP26) are not handled.
 - File-based only. Sending straight to the tax office needs official provider status.
