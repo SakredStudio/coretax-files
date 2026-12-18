@@ -43,6 +43,7 @@ Checks a spreadsheet of Indonesian tax invoices, returns or withholding slips an
 ## Known limits
 
 - CSV only. Excel files must be saved as CSV first.
+- Files over 20 MB are refused with a message instead of freezing the browser tab. A file of 1,000 invoices (the most Coretax takes) at ten lines each is about 2 MB.
 - `ReturnOtherTaxBaseCheck` is written `true` when the other tax base differs from the tax base. The sample only shows `false`, so this is an assumption.
 - Replacement invoices, down payments, annual slips (BPA1, BPA2) and non-resident slips (BPNR, BP26) are not handled.
 - File-based only. Sending straight to the tax office needs official provider status.
