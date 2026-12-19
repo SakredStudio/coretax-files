@@ -101,7 +101,19 @@ function tile(labelText, value) {
   return div;
 }
 
+// A long list is not drawn in full: the first MAX_SHOWN findings, then one line that says how many more there are.
+const MAX_SHOWN = 500;
+// Typing in a box does not check the file on every key press: the check waits until typing has paused this long.
+const TYPING_PAUSE_MS = 300;
+let typingTimer = null;
+function renderAfterTyping() {
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(render, TYPING_PAUSE_MS);
+}
+
 function render() {
+  clearTimeout(typingTimer); // a check that runs now makes a waiting one pointless
+  typingTimer = null;
   if (!last) { $('result').hidden = true; return; }
   let result;
   try {
@@ -125,7 +137,9 @@ function render() {
 
   const order = { error: 0, warning: 1, info: 2 };
   const sorted = [...result.findings].sort((a, b) => order[a.level] - order[b.level] || (a.line ?? 0) - (b.line ?? 0));
-  const items = sorted.map((f) => {
+  const shown = sorted.slice(0, MAX_SHOWN);
+  if (sorted.length > MAX_SHOWN) shown.push({ level: 'info', code: 'MORE_FINDINGS', params: { count: sorted.length - MAX_SHOWN } });
+  const items = shown.map((f) => {
     const li = document.createElement('li');
     li.className = f.level;
     const where = document.createElement('span');
@@ -170,9 +184,12 @@ const drop = $('drop');
 for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); });
 for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); });
 drop.addEventListener('drop', (e) => take(e.dataTransfer.files[0]));
-for (const box of [$('sellerTin'), $('sellerIdtku')]) box.addEventListener('input', render);
+for (const box of [$('sellerTin'), $('sellerIdtku')]) box.addEventListener('input', renderAfterTyping);
 
-$('download').addEventListener('click', () => { if (lastXml) save(xmlName(), lastXml, 'application/xml;charset=utf-8'); });
+$('download').addEventListener('click', () => {
+  if (typingTimer) render(); // a changed box still waits for its check: never save the file from before the change
+  if (lastXml) save(xmlName(), lastXml, 'application/xml;charset=utf-8');
+});
 $('template').addEventListener('click', () => {
   const columns = type.COLUMNS.filter((c) => type.id !== 'faktur-keluaran' || (c !== 'SellerTIN' && c !== 'SellerIDTKU'));
   save('template-' + type.id + '.csv', String.fromCharCode(0xFEFF) + columns.join(';') + String.fromCharCode(13, 10), 'text/csv;charset=utf-8');
