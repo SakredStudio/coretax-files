@@ -138,3 +138,28 @@ test('a list of 500 findings or fewer is drawn in full, with no closing line', a
   assert.ok(!listed().some((line) => /tidak ditampilkan/.test(line)));
   assert.match(byId.verdict.className, /ok/);
 });
+
+test('Download pressed right after typing saves what is in the boxes now, or nothing when that is wrong', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const saved = [];
+  t.mock.method(URL, 'createObjectURL', (blob) => { saved.push(blob); return 'blob:test'; });
+  t.mock.method(URL, 'revokeObjectURL', () => {});
+  t.mock.method(document, 'createElement', () => Object.assign(node(), { click() {} }));
+  byId.sellerTin.value = SELLER.sellerTin;
+  byId.sellerIdtku.value = SELLER.sellerIdtku;
+  await open(sampleLines.join('\n'));
+
+  byId.sellerTin.value = '9876543210987654';
+  byId.sellerIdtku.value = '9876543210987654000000';
+  await fire('sellerTin', 'input', {});
+  await fire('download', 'click', {});
+  assert.equal(saved.length, 1);
+  const xml = await saved[0].text();
+  assert.ok(xml.includes('9876543210987654') && !xml.includes(SELLER.sellerTin), 'the new tax number, not the old one');
+
+  byId.sellerTin.value = '123';
+  await fire('sellerTin', 'input', {});
+  await fire('download', 'click', {});
+  assert.equal(saved.length, 1, 'a wrong tax number saves nothing');
+  assert.match(byId.verdict.className, /error/);
+});
